@@ -261,124 +261,127 @@ body::before {
   transform: translateY(50%) rotate(-45deg);
 }
 
-/* ===== Menu mobile panel ===== */
-.mobile-menu {
+/* ===== Menu radial mobile — tombol garis 3 → kipas melingkar 3D ===== */
+.radial-overlay {
   position: fixed;
-  top: 70px;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #f8f9fa;
-  z-index: 999;
-  overflow-y: auto;
-  opacity: 0;
-  transform: translateY(-100%);
-  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s ease;
-  pointer-events: none;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-}
-
-.dark .mobile-menu {
-  background-color: #0f172a;
-}
-
-.mobile-menu.show {
-  transform: translateY(0);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.mobile-nav-link {
-  display: block;
-  padding: 0.875rem 1.5rem;
-  color: #1f2937;
-  text-decoration: none;
-  font-weight: 500;
-  background-color: white;
-  border-bottom: 1px solid #e5e7eb;
-  border-left: 3px solid transparent;
-  transition: all 0.2s ease;
-}
-
-.mobile-nav-link:hover {
-  background-color: #f3f4f6;
-  color: #db2777;
-}
-
-.mobile-nav-link.active {
-  color: #db2777;
-  background-color: #fce7f3;
-  border-left-color: #db2777;
-}
-
-.dark .mobile-nav-link {
-  background-color: #1e293b;
-  color: #e2e8f0;
-  border-bottom-color: #334155;
-}
-
-.dark .mobile-nav-link:hover {
-  background-color: #334155;
-  color: #f9a8d4;
-}
-
-.dark .mobile-nav-link.active {
-  background-color: #500f31;
-  color: #fbcfe8;
-  border-left-color: #ec4899;
-}
-
-.mobile-dropdown-btn {
+  inset: 0;
+  z-index: 1500;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0.875rem 1.5rem;
-  color: #1f2937;
-  font-weight: 500;
-  background-color: white;
+  justify-content: center;
+  background: rgba(46, 6, 28, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.radial-center {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+/* Tombol tengah — menutup menu */
+.radial-close {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(-50%, -50%);
+  width: 74px;
+  height: 74px;
   border: none;
-  border-bottom: 1px solid #e5e7eb;
-  text-align: left;
   cursor: pointer;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  background: radial-gradient(circle at 35% 30%, #f9a8d4, #db2777 62%, #9d174d);
+  box-shadow:
+    inset 0 3px 4px rgba(255, 255, 255, 0.45),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.3),
+    0 12px 32px rgba(120, 10, 60, 0.5);
+  transition: transform 0.25s ease;
+  animation: radial-pop 0.35s ease both;
 }
 
-.dark .mobile-dropdown-btn {
-  background-color: #1e293b;
-  color: #e2e8f0;
-  border-bottom-color: #334155;
+.radial-close:active {
+  transform: translate(-50%, -50%) scale(0.9);
 }
 
-.mobile-dropdown-panel {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.3s ease;
-  background: #f1f5f9;
-}
-
-.dark .mobile-dropdown-panel {
-  background: #16233c;
-}
-
-.mobile-dropdown-panel.open {
-  max-height: 300px;
-}
-
-.mobile-dropdown-panel a {
-  display: block;
-  padding: 0.625rem 1.5rem 0.625rem 2.5rem;
-  color: #4b5563;
+/* Item menu yang terkipas membentuk lingkaran */
+.radial-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
   text-decoration: none;
-  font-size: 0.9375rem;
+  color: #fff;
+  background: radial-gradient(circle at 32% 28%, #f472b6, #db2777 68%);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.4),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.25),
+    0 8px 20px rgba(120, 10, 60, 0.4);
+  transform: translate(-50%, -50%) translate(var(--tx), var(--ty));
+  animation: radial-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-.dark .mobile-dropdown-panel a {
-  color: #94a3b8;
+.radial-item .radial-icon {
+  font-size: 19px;
+  line-height: 1;
 }
 
-.mobile-dropdown-panel a:hover,
-.mobile-dropdown-panel a.active {
-  color: #db2777;
+.radial-item .radial-label {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.radial-item.active {
+  background: radial-gradient(circle at 32% 28%, #ffffff, #fce7f3 70%);
+  color: #be185d;
+}
+
+.radial-item:active {
+  filter: brightness(0.92);
+}
+
+@keyframes radial-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .radial-item {
+    width: 56px;
+    height: 56px;
+  }
+  .radial-item .radial-icon {
+    font-size: 16px;
+  }
+  .radial-item .radial-label {
+    font-size: 7.5px;
+  }
+  .radial-close {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+@media (min-width: 768px) {
+  .radial-overlay {
+    display: none !important;
+  }
 }
 
 /* ===== Responsif ===== */
@@ -390,9 +393,6 @@ body::before {
     display: flex;
   }
   .mobile-menu-button {
-    display: none !important;
-  }
-  .mobile-menu {
     display: none !important;
   }
 }

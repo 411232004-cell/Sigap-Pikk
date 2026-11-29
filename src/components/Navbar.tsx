@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { useAuth } from "@/lib/auth";
 
@@ -24,20 +24,38 @@ const POKJA_ITEMS = [
   { href: "/pokja/4", label: "Pokja IV" },
 ];
 
+// Item menu radial mobile — ikon + label (semua halaman, termasuk Pokja & admin)
+const RADIAL_ITEMS = [
+  { href: "/", icon: "🏠", label: "Beranda" },
+  { href: "/profil", icon: "👥", label: "Profil" },
+  { href: "/kegiatan", icon: "📅", label: "Kegiatan" },
+  { href: "/konseling", icon: "💗", label: "PIK Care" },
+  { href: "/data", icon: "🏆", label: "Prestasi" },
+  { href: "/berita", icon: "📰", label: "SIGAP PIK" },
+  { href: "/galeri", icon: "🖼️", label: "Galeri" },
+  { href: "/kontak", icon: "💬", label: "Helpdesk" },
+  ...POKJA_ITEMS.map((p) => ({ href: p.href, icon: "📌", label: p.label })),
+];
+
 export default function Navbar() {
   const pathname = usePathname();
   const { isAdmin } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [pokjaOpen, setPokjaOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
   const pokjaActive = pathname.startsWith("/pokja");
 
+  const radialItems = [
+    ...RADIAL_ITEMS,
+    isAdmin
+      ? { href: "/admin", icon: "⚙️", label: "Dashboard" }
+      : { href: "/admin", icon: "🔒", label: "Admin" },
+  ];
+
   // Tutup menu saat pindah halaman & saat resize ke desktop
   useEffect(() => {
     setMobileOpen(false);
-    setPokjaOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -54,6 +72,10 @@ export default function Navbar() {
       document.body.style.overflow = "";
     };
   }, [mobileOpen]);
+
+  // Radius kipas mengikuti lebar layar (aman di ponsel kecil)
+  const vw = typeof window === "undefined" ? 400 : window.innerWidth;
+  const radius = Math.max(112, Math.min(148, vw * 0.38));
 
   return (
     <nav className="navbar">
@@ -112,7 +134,7 @@ export default function Navbar() {
           <button
             type="button"
             className="mobile-menu-button btn-3d w-11 h-11"
-            aria-label="Buka menu"
+            aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
           >
@@ -125,58 +147,50 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Panel menu mobile */}
-      <div className={`mobile-menu ${mobileOpen ? "show" : ""}`}>
-        <div className="mobile-menu-container">
-          {NAV_ITEMS.slice(0, 3).map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`mobile-nav-link ${isActive(item.href) ? "active" : ""}`}
+      {/* Menu radial — item terkipas membentuk lingkaran di tengah layar */}
+      {mobileOpen && (
+        <div
+          className="radial-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi"
+          onClick={() => setMobileOpen(false)}
+        >
+          <div className="radial-center">
+            <button
+              type="button"
+              className="radial-close"
+              aria-label="Tutup menu"
+              onClick={() => setMobileOpen(false)}
             >
-              {item.label}
-            </Link>
-          ))}
-
-          <button
-            type="button"
-            className="mobile-dropdown-btn"
-            aria-expanded={pokjaOpen}
-            onClick={() => setPokjaOpen((v) => !v)}
-          >
-            <span>Pokja</span>
-            <svg
-              className={`w-4 h-4 transition-transform ${pokjaOpen ? "rotate-180" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-          <div className={`mobile-dropdown-panel ${pokjaOpen ? "open" : ""}`}>
-            {POKJA_ITEMS.map((item) => (
-              <Link key={item.href} href={item.href} className={isActive(item.href) ? "active" : ""}>
-                {item.label}
-              </Link>
-            ))}
+              ✕
+            </button>
+            {radialItems.map((item, i) => {
+              const angle = (i * 360) / radialItems.length - 90; // mulai dari atas
+              const rad = (angle * Math.PI) / 180;
+              const x = Math.cos(rad) * radius;
+              const y = Math.sin(rad) * radius;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`radial-item ${isActive(item.href) ? "active" : ""}`}
+                  style={
+                    {
+                      "--tx": `${x.toFixed(1)}px`,
+                      "--ty": `${y.toFixed(1)}px`,
+                      animationDelay: `${i * 35}ms`,
+                    } as CSSProperties
+                  }
+                >
+                  <span className="radial-icon">{item.icon}</span>
+                  <span className="radial-label">{item.label}</span>
+                </Link>
+              );
+            })}
           </div>
-
-          {NAV_ITEMS.slice(3).map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`mobile-nav-link ${isActive(item.href) ? "active" : ""}`}
-            >
-              {item.label}
-            </Link>
-          ))}
-
-          <Link href="/admin" className="mobile-nav-link">
-            {isAdmin ? "⚙ Dashboard Admin" : "🔒 Login Admin"}
-          </Link>
         </div>
-      </div>
+      )}
     </nav>
   );
 }

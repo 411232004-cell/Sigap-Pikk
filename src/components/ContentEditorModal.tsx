@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { saveContentOverride } from "@/lib/content";
+import { uploadPhoto } from "@/lib/photos";
+import { useAuth } from "@/lib/auth";
 
 type Props = {
   pageId: string;
@@ -21,6 +23,12 @@ function sanitizeHtml(html: string): string {
       if (name.startsWith("on") || (["href", "src"].includes(name) && attr.value.trim().toLowerCase().startsWith("javascript:")))
         el.removeAttribute(attr.name);
     }
+    // Gambar tidak boleh overflow keluar halaman
+    if (el.tagName === "IMG") {
+      const img = el as HTMLElement;
+      img.style.maxWidth = "100%";
+      img.style.height = "auto";
+    }
   });
   return doc.body.innerHTML;
 }
@@ -38,12 +46,21 @@ const TOOLS: { label: string; title: string; command: string; value?: string }[]
   { label: "⌫fmt", title: "Hapus format", command: "removeFormat" },
 ];
 
-// Modal edit konten halaman — editor VISUAL (teks langsung diedit seperti
-// di Word), bukan kode HTML. Khusus admin.
+const IMG_TAG = (url: string) =>
+  `<img src="${url}" alt="gambar" style="max-width:100%;height:auto;border-radius:8px" />`;
+
+// Modal edit konten halaman — editor VISUAL (teks & gambar langsung diedit
+// seperti di Word), bukan kode HTML. Khusus admin.
 export default function ContentEditorModal({ pageId, initialHtml, onSaved, onClose }: Props) {
+  const { user } = useAuth();
   const editorRef = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const savedRange = useRef<Range | null>(null);
+  const imgAction = useRef<"insert" | "replace">("insert");
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
+  const [selectedImg, setSelectedImg] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
     if (editorRef.current) editorRef.current.innerHTML = initialHtml;
@@ -51,8 +68,28 @@ export default function ContentEditorModal({ pageId, initialHtml, onSaved, onClo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function runTool(tool: (typeof TOOLS)[number]) {
+  // Ingat posisi kursor terakhir di dalam editor supaya gambar disisipkan
+  // tepat di tempat admin mengetik (klik toolbar memindahkan fokus).
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    if (editorRef.current?.contains(range.commonAncestorContainer)) {
+      savedRange.current = range.cloneRange();
+    }
+  }
+
+  function restoreSelection() {
+    const sel = window.getSelection();
+    if (sel && savedRange.current) {
+      sel.removeAllRanges();
+      sel.addRange(savedRange.current);
+    }
     editorRef.current?.focus();
+  }
+
+  function runTool(tool: (typeof TOOLS)[number]) {
+    restoreSelection();
     if (tool.command === "link") {
       const url = prompt("Alamat link (https://…):");
       if (!url) return;
@@ -60,6 +97,61 @@ export default function ContentEditorModal({ pageId, initialHtml, onSaved, onClo
       return;
     }
     document.execCommand(tool.command, false, tool.value);
+  }
+
+  function applyColor(command: "foreColor" | "hiliteColor", color: string) {
+    restoreSelection();
+    document.execCommand(command, false, color);
+  }
+
+  // ---- Gambar ----
+  function pickImage(action: "insert" | "replace") {
+    imgAction.current = action;
+    fileInput.current?.click();
+  }
+
+  async function onImagePicked(file: File | undefined) {
+    if (!file) return;
+    setUploading(true);
+    setMessage("Mengunggah gambar…");
+    let token: string | undefined;
+    try {
+      token = (await user?.getIdToken()) || undefined;
+    } catch {
+      token = undefined;
+    }
+    const res = await uploadPhoto(file, token);
+    setUploading(false);
+    setMessage("");
+    if (res.error || !res.data) {
+      setMessage(res.error || "Gagal mengunggah gambar.");
+      return;
+    }
+    const url = res.data.url;
+    if (imgAction.current === "replace" && selectedImg) {
+      selectedImg.src = url;
+      selectedImg.style.maxWidth = "100%";
+      selectedImg.style.height = "auto";
+    } else {
+      restoreSelection();
+      document.execCommand("insertHTML", false, IMG_TAG(url));
+    }
+  }
+
+  function onEditorClick(e: React.MouseEvent) {
+    const t = e.target as HTMLElement;
+    setSelectedImg(t.tagName === "IMG" ? (t as HTMLImageElement) : null);
+  }
+
+  function setImgWidth(pct: string) {
+    if (!selectedImg) return;
+    selectedImg.style.width = pct;
+    selectedImg.style.height = "auto";
+  }
+
+  function deleteImg() {
+    selectedImg?.remove();
+    setSelectedImg(null);
   }
 
   async function save() {
@@ -81,6 +173,8 @@ export default function ContentEditorModal({ pageId, initialHtml, onSaved, onClo
     else onSaved(null);
   };
 
+  const toolBtn =
+    "min-w-9 px-2 py-1.5 text-sm font-semibold rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-200 hover:bg-pink-50 hover:border-pink-300 dark:hover:bg-slate-600 disabled:opacity-50";
   const cancelBtn =
     "px-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-slate-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-slate-700 disabled:opacity-50";
 
@@ -106,28 +200,66 @@ export default function ContentEditorModal({ pageId, initialHtml, onSaved, onClo
         </div>
 
         {/* Toolbar — tombol bahasa manusia, bukan kode */}
-        <div className="flex flex-wrap gap-1.5 px-4 pt-3">
+        <div className="flex flex-wrap items-center gap-1.5 px-4 pt-3">
           {TOOLS.map((t) => (
-            <button
-              key={t.title}
-              type="button"
-              title={t.title}
-              onClick={() => runTool(t)}
-              className="min-w-9 px-2 py-1.5 text-sm font-semibold rounded-lg border border-gray-200 dark:border-slate-600 bg-gray-50 dark:bg-slate-700 text-gray-700 dark:text-slate-200 hover:bg-pink-50 hover:border-pink-300 dark:hover:bg-slate-600"
-            >
+            <button key={t.title} type="button" title={t.title} onClick={() => runTool(t)} className={toolBtn}>
               {t.label}
             </button>
           ))}
-          <span className="ml-auto self-center text-xs text-gray-400">
-            Klik teks lalu edit langsung — seperti mengetik biasa
-          </span>
+
+          {/* Warna teks & latar */}
+          <label className={`${toolBtn} flex items-center gap-1 cursor-pointer`} title="Warna teks">
+            A<input type="color" className="w-5 h-5 cursor-pointer" onChange={(e) => applyColor("foreColor", e.target.value)} />
+          </label>
+          <label className={`${toolBtn} flex items-center gap-1 cursor-pointer`} title="Warna latar / sorotan">
+            ▨<input type="color" className="w-5 h-5 cursor-pointer" onChange={(e) => applyColor("hiliteColor", e.target.value)} />
+          </label>
+
+          <button type="button" title="Sisipkan gambar" onClick={() => pickImage("insert")} disabled={uploading} className={toolBtn}>
+            {uploading ? "⏳" : "🖼️ Gambar"}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              onImagePicked(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
         </div>
+
+        {/* Bar aksi saat gambar diklik */}
+        {selectedImg && (
+          <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2 text-sm">
+            <span className="text-xs font-semibold text-pink-700 dark:text-pink-300">Gambar terpilih:</span>
+            <button type="button" onClick={() => pickImage("replace")} disabled={uploading} className={toolBtn}>
+              🔁 Ganti
+            </button>
+            <button type="button" onClick={() => setImgWidth("100%")} className={toolBtn}>
+              Lebar 100%
+            </button>
+            <button type="button" onClick={() => setImgWidth("50%")} className={toolBtn}>
+              50%
+            </button>
+            <button type="button" onClick={() => setImgWidth("25%")} className={toolBtn}>
+              25%
+            </button>
+            <button type="button" onClick={deleteImg} className={toolBtn}>
+              🗑 Hapus
+            </button>
+          </div>
+        )}
 
         <div
           ref={editorRef}
           contentEditable
           suppressContentEditableWarning
-          className="page-content flex-1 m-4 p-4 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 dark:text-slate-100 overflow-y-auto min-h-[40vh] outline-none focus:ring-2 focus:ring-pink-300"
+          onMouseUp={saveSelection}
+          onKeyUp={saveSelection}
+          onClick={onEditorClick}
+          className="page-content flex-1 m-4 p-4 border border-gray-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-900 dark:text-slate-100 overflow-y-auto overflow-x-hidden min-h-[40vh] outline-none focus:ring-2 focus:ring-pink-300 break-words"
         />
 
         {message && <p className="px-4 pb-2 text-sm text-red-600">{message}</p>}
@@ -139,7 +271,7 @@ export default function ContentEditorModal({ pageId, initialHtml, onSaved, onClo
             <button type="button" onClick={onClose} disabled={saving} className={cancelBtn}>
               Batal
             </button>
-            <button type="button" onClick={save} disabled={saving} className="btn-3d px-5 py-2 text-sm font-medium disabled:opacity-60">
+            <button type="button" onClick={save} disabled={saving || uploading} className="btn-3d px-5 py-2 text-sm font-medium disabled:opacity-60">
               {saving ? "Menyimpan…" : "Simpan"}
             </button>
           </div>
