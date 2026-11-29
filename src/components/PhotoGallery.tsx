@@ -92,7 +92,8 @@ export default function PhotoGallery() {
           <div className="flex-1">
             <h3 className="font-semibold text-pink-700 dark:text-pink-300">Kelola Foto</h3>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Upload atau hapus foto — perubahan langsung terlihat publik. Maks 5 MB per file.
+              Upload atau hapus foto — perubahan langsung terlihat publik. Maks 500 KB,
+              foto besar dikompres otomatis.
             </p>
           </div>
           <input

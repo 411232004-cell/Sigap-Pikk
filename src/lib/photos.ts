@@ -5,7 +5,8 @@
 "use client";
 
 import { apiFetch, friendlyError, withRetry, type Result } from "./api";
-import { safePhotoName, validatePhotoFile } from "./photo-constraints";
+import { resizeImageToFit } from "./image-resize";
+import { PHOTO_MAX_BYTES, safePhotoName, validatePhotoFile, validatePhotoType } from "./photo-constraints";
 import { getSupabase, SUPABASE_BUCKET } from "./supabase";
 
 export type PhotoItem = { name: string; url: string };
@@ -42,14 +43,19 @@ export async function listPhotos(): Promise<Result<PhotoItem[]>> {
 // memakai service key). Jika route belum dikonfigurasi (503) -> fallback
 // upload langsung ke Supabase dengan publishable key.
 export async function uploadPhoto(file: File, idToken?: string): Promise<Result<PhotoItem>> {
-  const invalid = validatePhotoFile(file);
-  if (invalid) return { error: invalid };
+  const typeError = validatePhotoType(file);
+  if (typeError) return { error: typeError };
+
+  // Kompresi otomatis jika melebihi batas (foto HP umumnya 2-5 MB)
+  const prepared = await resizeImageToFit(file, PHOTO_MAX_BYTES);
+  const invalid = validatePhotoFile(prepared);
+  if (invalid) return { error: `${invalid} Kompresi otomatis sudah dicoba.` };
 
   if (idToken) {
-    const viaApi = await uploadViaApi(file, idToken);
+    const viaApi = await uploadViaApi(prepared, idToken);
     if (viaApi) return viaApi;
   }
-  return uploadDirect(file);
+  return uploadDirect(prepared);
 }
 
 async function uploadViaApi(file: File, idToken: string): Promise<Result<PhotoItem> | null> {

@@ -1,16 +1,22 @@
 // Batasan foto yang dibagi antara client (src/lib/photos.ts)
 // dan server (src/app/api/photos/route.ts) — validasi dua lapis identik.
 
-export const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+export const PHOTO_MAX_BYTES = 500 * 1024; // 500 KB — selaras limit bucket Supabase
 export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
 
 export type FileLike = { name: string; type: string; size: number };
 
+export function validatePhotoType(file: FileLike): string | null {
+  return PHOTO_TYPES.includes(file.type)
+    ? null
+    : `Format "${file.name}" tidak didukung — gunakan JPG, PNG, WEBP, GIF, atau AVIF.`;
+}
+
 export function validatePhotoFile(file: FileLike): string | null {
-  if (!PHOTO_TYPES.includes(file.type))
-    return `Format "${file.name}" tidak didukung — gunakan JPG, PNG, WEBP, GIF, atau AVIF.`;
+  const typeError = validatePhotoType(file);
+  if (typeError) return typeError;
   if (file.size > PHOTO_MAX_BYTES)
-    return `"${file.name}" terlalu besar (${formatSize(file.size)}) — maksimal 5 MB.`;
+    return `"${file.name}" terlalu besar (${formatSize(file.size)}) — maksimal ${formatSize(PHOTO_MAX_BYTES)}.`;
   if (file.size === 0) return `"${file.name}" kosong/rusak.`;
   return null;
 }
