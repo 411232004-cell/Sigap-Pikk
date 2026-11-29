@@ -6,12 +6,7 @@ export const html = `
     <div class="bg-white/90 backdrop-blur-sm shadow-xl rounded-xl border border-pink-100 p-4 sm:p-6 md:p-8 w-full">
       <!-- Back Button -->
       <div class="mb-6">
-        <button onclick="window.history.back()" class="flex items-center text-pink-600 hover:text-pink-800 transition-colors">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-          </svg>
-          Kembali
-        </button>
+        <button onclick="window.history.back()" class="btn-3d px-4 py-2 text-sm font-semibold">← Kembali</button>
       </div>
       
       <h2 class="text-xl sm:text-2xl font-bold text-pink-700 mb-6 md:mb-8 text-center">SIGAP PIK - Sistem Informasi dan Gerakan Aksi PIK</h2>
@@ -158,29 +153,4 @@ export const styles = `
     }.page-content .menu-icon.open .menu-line-3{
       transform: translateY(-7px) rotate(-45deg);
     }
-`;
-export const footer = `
-<footer class="bg-pink-600 text-white py-6 mt-10">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex flex-col md:flex-row justify-between items-center">
-        <div class="mb-4 md:mb-0">
-          <p class="text-sm md:text-base">&copy; 2025 PIK PKK | Pemberdayaan dan Kesejahteraan Keluarga</p>
-        </div>
-        <div class="flex space-x-4">
-          <a href="#" class="text-white hover:text-pink-100 transition-colors duration-200">
-            <i class="fab fa-facebook-f"></i>
-            <span class="sr-only">Facebook</span>
-          </a>
-          <a href="#" class="text-white hover:text-pink-100 transition-colors duration-200">
-            <i class="fab fa-instagram"></i>
-            <span class="sr-only">Instagram</span>
-          </a>
-          <a href="#" class="text-white hover:text-pink-100 transition-colors duration-200">
-            <i class="fab fa-youtube"></i>
-            <span class="sr-only">YouTube</span>
-          </a>
-        </div>
-      </div>
-    </div>
-  </footer>
 `;

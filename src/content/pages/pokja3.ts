@@ -5,12 +5,7 @@ export const html = `
 <main class="max-w-5xl mx-auto mt-10 p-6 bg-white shadow rounded-xl">
     <!-- Back Button -->
     <div class="mb-6">
-      <button onclick="window.history.back()" class="flex items-center text-pink-600 hover:text-pink-800 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
-          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-        </svg>
-        Kembali
-      </button>
+      <button onclick="window.history.back()" class="btn-3d px-4 py-2 text-sm font-semibold">← Kembali</button>
     </div>
     <h2 class="text-2xl font-bold text-pink-700 mb-4">Pokja III – Pangan, Sandang, dan Tata Laksana Rumah Tangga</h2>
     <p>Pokja III berperan dalam mewujudkan keluarga sejahtera melalui pengelolaan sumber daya rumah tangga.</p>

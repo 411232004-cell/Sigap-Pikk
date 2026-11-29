@@ -4,12 +4,7 @@ export const title = "Prestasi";
 export const html = `
 <main class="max-w-5xl mx-auto mt-4 md:mt-10 p-4 sm:p-6 md:p-8 bg-white/90 backdrop-blur-sm shadow-xl rounded-xl border border-pink-100 relative">
     <!-- Back Button -->
-    <button onclick="window.history.back()" class="absolute top-4 left-4 sm:top-6 sm:left-6 flex items-center bg-pink-100 hover:bg-pink-200 text-pink-700 px-3 py-1.5 rounded-lg transition-colors z-10">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-      </svg>
-      <span class="ml-1">Kembali</span>
-    </button>
+    <button onclick="window.history.back()" class="btn-3d absolute top-4 left-4 sm:top-6 sm:left-6 z-10 px-4 py-2 text-sm font-semibold">← Kembali</button>
     
     <h1 class="text-3xl font-bold text-pink-600 text-center mb-8 pt-2">Prestasi PKK</h1>
     
