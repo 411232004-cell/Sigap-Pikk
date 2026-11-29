@@ -1,0 +1,93 @@
+rules_version = '2';
+
+// =====================================================================
+// Firestore Security Rules — PIK PKK
+// Salin SELURUH file ini ke: Firebase Console > Firestore Database > Rules
+// Prinsip: default DENY semua, hanya izinkan yang eksplisit + tervalidasi.
+// =====================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Helper ----
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Email user yang sedang login (huruf kecil, cocok dengan nama dokumen admins)
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Apakah user login terdaftar sebagai admin (dokumen admins/{email})
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(userEmail()));
+    }
+
+    // ---- Koleksi `admins` ----
+    // Daftar email admin. Dikelola HANYA lewat Firebase Console —
+    // tidak ada satupun path write dari klien (allow write: if false).
+    // User hanya boleh membaca dokumen emailnya sendiri (untuk cek status admin);
+    // tidak bisa meng-list seluruh koleksi.
+    match /admins/{email} {
+      allow get: if signedIn() && userEmail() == email;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    // ---- Koleksi `contents` ----
+    // Override konten halaman. Baca publik, tulis hanya admin
+    // dan hanya field yang dikenal dengan batasan ukuran.
+    match /contents/{page} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(
+             ['html', 'styles', 'footer', 'title', 'updatedAt'])
+        && (!request.resource.data.keys().hasAny(['html'])
+            || (request.resource.data.html is string
+                && request.resource.data.html.size() <= 200000))
+        && (!request.resource.data.keys().hasAny(['styles'])
+            || (request.resource.data.styles is string
+                && request.resource.data.styles.size() <= 50000))
+        && (!request.resource.data.keys().hasAny(['footer'])
+            || (request.resource.data.footer is string
+                && request.resource.data.footer.size() <= 50000))
+        && (!request.resource.data.keys().hasAny(['title'])
+            || (request.resource.data.title is string
+                && request.resource.data.title.size() <= 200))
+        && (!request.resource.data.keys().hasAny(['updatedAt'])
+            || request.resource.data.updatedAt is timestamp);
+      allow delete: if isAdmin();
+    }
+
+    // ---- Koleksi `comments` ----
+    // Komentar & saran Helpdesk. Baca publik.
+    // Tulis: hanya create, dengan schema + batas ukuran ketat —
+    // tamu mana pun tidak bisa menulis field aneh atau data raksasa.
+    // Update/delete hanya admin (moderasi); tamu tidak bisa mengubah.
+    match /comments/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(
+            ['id', 'name', 'email', 'comment', 'date', 'createdAt'])
+        && request.resource.data.id is string
+        && request.resource.data.id.size() <= 50
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 200
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && request.resource.data.comment.size() <= 2000
+        && request.resource.data.date is string
+        && request.resource.data.date.size() <= 100
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---- Default: tolak semua yang tidak diizinkan eksplisit ----
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

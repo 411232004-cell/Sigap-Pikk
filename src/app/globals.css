@@ -1,0 +1,502 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-primary: #db2777;
+  --color-primary-light: #fce7f3;
+  --color-primary-dark: #9d174d;
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ===== Base ===== */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  position: relative;
+  padding-top: 70px; /* tinggi navbar fixed */
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #1f2937;
+  background-image: url("https://img.freepik.com/free-vector/hand-painted-watercolor-pink-floral-background_23-2149091975.jpg");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: -1;
+  transition: background 0.3s ease;
+}
+
+.dark body {
+  background-image: none;
+  background-color: #0f172a;
+}
+
+.dark body::before {
+  background: rgba(15, 23, 42, 0.82);
+}
+
+/* ===== Navbar (fixed, selalu di atas) ===== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.navbar-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 70px;
+  padding: 0 1.5rem;
+  background: linear-gradient(135deg, #db2777, #ec4899);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  color: white;
+}
+
+.dark .navbar-container {
+  background: linear-gradient(135deg, #831843, #9d174d);
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: white;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.navbar-logo img {
+  height: 2.5rem;
+  width: auto;
+  margin-right: 0.75rem;
+}
+
+.desktop-menu {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.nav-link {
+  position: relative;
+  color: white;
+  text-decoration: none;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.375rem;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  overflow: hidden;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background-color: white;
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-link:hover::after {
+  width: 70%;
+}
+
+.nav-link.active {
+  background-color: rgba(255, 255, 255, 0.2);
+  font-weight: 600;
+}
+
+.nav-link.active::after {
+  width: 100%;
+}
+
+/* Dropdown (desktop & mobile) */
+.dropdown {
+  position: relative;
+}
+
+.dropdown-panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 10rem;
+  background: white;
+  border-radius: 0.5rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+  padding: 0.5rem;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 50;
+}
+
+.dropdown:hover .dropdown-panel,
+.dropdown:focus-within .dropdown-panel {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.dark .dropdown-panel {
+  background: #1e293b;
+}
+
+.dropdown-link {
+  display: block;
+  padding: 0.5rem 0.875rem;
+  color: #374151;
+  text-decoration: none;
+  border-radius: 0.375rem;
+  font-size: 0.9rem;
+  transition: all 0.15s ease;
+}
+
+.dropdown-link:hover {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.dark .dropdown-link {
+  color: #cbd5e1;
+}
+
+.dark .dropdown-link:hover {
+  background: #500f31;
+  color: #fbcfe8;
+}
+
+.dropdown-link.active {
+  color: #db2777;
+  font-weight: 600;
+}
+
+/* ===== Tombol 3D (hamburger, toggle tema, dll) ===== */
+.btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  border-radius: 0.875rem;
+  background: linear-gradient(145deg, #f472b6, #db2777 55%, #be185d);
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.28),
+    0 6px 14px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s cubic-bezier(0.44, -0.9, 0.31, 1.55), box-shadow 0.15s ease;
+  color: white;
+}
+
+.btn-3d:hover {
+  background: linear-gradient(145deg, #f9a8d4, #ec4899 55%, #db2777);
+}
+
+.btn-3d:active,
+.btn-3d.pressed {
+  transform: translateY(2px) scale(0.96);
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.35),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.15),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Hamburger di dalam tombol 3D */
+.menu-icon {
+  position: relative;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.menu-line {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background-color: white;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.menu-line-1 { top: 20%; }
+.menu-line-2 { top: 50%; transform: translateY(-50%); }
+.menu-line-3 { bottom: 20%; }
+
+.menu-icon.open .menu-line-1 {
+  top: 50%;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.menu-icon.open .menu-line-2 { opacity: 0; }
+
+.menu-icon.open .menu-line-3 {
+  bottom: 50%;
+  transform: translateY(50%) rotate(-45deg);
+}
+
+/* ===== Menu mobile panel ===== */
+.mobile-menu {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #f8f9fa;
+  z-index: 999;
+  overflow-y: auto;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.25s ease;
+  pointer-events: none;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.dark .mobile-menu {
+  background-color: #0f172a;
+}
+
+.mobile-menu.show {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mobile-nav-link {
+  display: block;
+  padding: 0.875rem 1.5rem;
+  color: #1f2937;
+  text-decoration: none;
+  font-weight: 500;
+  background-color: white;
+  border-bottom: 1px solid #e5e7eb;
+  border-left: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.mobile-nav-link:hover {
+  background-color: #f3f4f6;
+  color: #db2777;
+}
+
+.mobile-nav-link.active {
+  color: #db2777;
+  background-color: #fce7f3;
+  border-left-color: #db2777;
+}
+
+.dark .mobile-nav-link {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border-bottom-color: #334155;
+}
+
+.dark .mobile-nav-link:hover {
+  background-color: #334155;
+  color: #f9a8d4;
+}
+
+.dark .mobile-nav-link.active {
+  background-color: #500f31;
+  color: #fbcfe8;
+  border-left-color: #ec4899;
+}
+
+.mobile-dropdown-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  color: #1f2937;
+  font-weight: 500;
+  background-color: white;
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dark .mobile-dropdown-btn {
+  background-color: #1e293b;
+  color: #e2e8f0;
+  border-bottom-color: #334155;
+}
+
+.mobile-dropdown-panel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  background: #f1f5f9;
+}
+
+.dark .mobile-dropdown-panel {
+  background: #16233c;
+}
+
+.mobile-dropdown-panel.open {
+  max-height: 300px;
+}
+
+.mobile-dropdown-panel a {
+  display: block;
+  padding: 0.625rem 1.5rem 0.625rem 2.5rem;
+  color: #4b5563;
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+
+.dark .mobile-dropdown-panel a {
+  color: #94a3b8;
+}
+
+.mobile-dropdown-panel a:hover,
+.mobile-dropdown-panel a.active {
+  color: #db2777;
+}
+
+/* ===== Responsif ===== */
+@media (min-width: 768px) {
+  .navbar-container {
+    padding: 0 2rem;
+  }
+  .desktop-menu {
+    display: flex;
+  }
+  .mobile-menu-button {
+    display: none !important;
+  }
+  .mobile-menu {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .navbar-container {
+    padding: 0 1rem;
+  }
+  .navbar-logo span {
+    font-size: 1.1rem;
+  }
+}
+
+/* ===== Dark mode untuk konten HTML lama (di-inject via PageContent) ===== */
+.dark .page-content [class*="bg-white"] {
+  background-color: rgba(30, 41, 59, 0.92);
+}
+.dark .page-content .text-gray-800,
+.dark .page-content .text-gray-700,
+.dark .page-content .text-gray-600,
+.dark .page-content h1, .dark .page-content h2, .dark .page-content h3, .dark .page-content h4 {
+  color: #e2e8f0;
+}
+.dark .page-content p,
+.dark .page-content li,
+.dark .page-content .text-gray-500 {
+  color: #cbd5e1;
+}
+.dark .page-content [class*="bg-pink-50"],
+.dark .page-content [class*="bg-pink-100"] {
+  background-color: rgba(80, 15, 49, 0.55);
+}
+.dark .page-content [class*="border-pink"] {
+  border-color: #9d174d;
+}
+.dark .page-content [class*="bg-gray-50"],
+.dark .page-content [class*="bg-gray-100"] {
+  background-color: #1e293b;
+}
+
+/* ===== Anti-overflow global ===== */
+html, body {
+  overflow-x: clip;
+}
+
+.page-content {
+  overflow-wrap: anywhere;
+}
+
+.page-content img,
+.page-content video,
+.page-content iframe,
+.page-content svg {
+  max-width: 100%;
+}
+
+.page-content img,
+.page-content video {
+  height: auto;
+}
+
+.page-content iframe {
+  border: 0;
+}
+
+.page-content table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ===== Kejelasan teks (light & dark) ===== */
+.page-content p,
+.page-content li {
+  font-weight: 500;
+}
+
+.page-content .text-gray-400,
+.page-content .text-gray-500 {
+  color: #4b5563;
+}
+
+.dark .page-content .text-gray-400,
+.dark .page-content .text-gray-500 {
+  color: #94a3b8;
+}
+
+/* ===== Dark override untuk class custom dari konten lama ===== */
+.dark .page-content .card,
+.dark .page-content .feature-card,
+.dark .page-content .dropdown-menu,
+.dark .page-content .dropdown-item {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+.dark .page-content .dropdown-link,
+.dark .page-content .dropdown-item {
+  color: #cbd5e1;
+}
+
+.dark .page-content .dropdown-link:hover,
+.dark .page-content .dropdown-button:hover,
+.dark .page-content .dropdown-button[aria-expanded="true"],
+.dark .page-content .dropdown-item:hover {
+  background-color: #334155;
+  color: #fbcfe8;
+}
