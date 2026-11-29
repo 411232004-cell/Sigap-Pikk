@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="mb-4 md:mb-0">
-              <p className="text-sm md:text-base">&copy; 2025 PIK PKK | Pemberdayaan dan Kesejahteraan Keluarga</p>
+              <p className="text-sm md:text-base">&copy; {new Date().getFullYear()} PIK PKK | Pemberdayaan dan Kesejahteraan Keluarga</p>
             </div>
             <div className="flex space-x-4">
               {[
@@ -34,7 +34,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-pink-600 text-white text-center py-4 mt-10">
-      <p>&copy; 2025 PIK PKK | Pemberdayaan dan Kesejahteraan Keluarga</p>
+      <p>&copy; {new Date().getFullYear()} PIK PKK | Pemberdayaan dan Kesejahteraan Keluarga</p>
     </footer>
   );
 }

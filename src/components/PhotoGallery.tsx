@@ -42,32 +42,39 @@ export default function PhotoGallery() {
     setNotice(null);
     const token = await getToken();
     const failures: string[] = [];
-    let succeeded = 0;
+    const uploaded: string[] = [];
     for (const file of Array.from(files)) {
       const res = await uploadPhoto(file, token);
       if (res.error) failures.push(res.error);
-      else succeeded++;
+      else if (res.data) uploaded.push(res.data.name);
     }
     setUploading(false);
     if (fileInput.current) fileInput.current.value = "";
     if (failures.length) {
       setNotice({
         kind: "error",
-        text: failures.join(" ") + (succeeded ? ` (${succeeded} foto berhasil diupload)` : ""),
+        text: failures.join(" ") + (uploaded.length ? ` (${uploaded.length} foto tetap berhasil)` : ""),
       });
-    } else if (succeeded) {
-      setNotice({ kind: "ok", text: `${succeeded} foto berhasil diupload.` });
+    } else if (uploaded.length) {
+      setNotice({
+        kind: "ok",
+        text: `${uploaded.length} foto berhasil diupload ke galeri: ${uploaded
+          .map((n) => n.replace(/^\d{10,}-/, ""))
+          .join(", ")}`,
+      });
     }
     await refresh();
   }
 
   async function onDelete(name: string) {
-    if (!confirm("Hapus foto ini?")) return;
+    const shown = name.replace(/^\d{10,}-/, "");
+    if (!confirm(`Hapus foto "${shown}" dari galeri? Pengunjung tidak akan bisa melihatnya lagi.`))
+      return;
     const res = await deletePhoto(name, await getToken());
     if (res.error) setNotice({ kind: "error", text: res.error });
     else {
       setPhotos((prev) => prev.filter((p) => p.name !== name));
-      setNotice({ kind: "ok", text: "Foto dihapus." });
+      setNotice({ kind: "ok", text: `Foto "${shown}" sudah dihapus dari galeri.` });
     }
   }
 
@@ -91,9 +98,10 @@ export default function PhotoGallery() {
         <div className="mb-6 p-4 bg-white/90 dark:bg-slate-800/90 rounded-xl shadow flex flex-col sm:flex-row items-center gap-4">
           <div className="flex-1">
             <h3 className="font-semibold text-pink-700 dark:text-pink-300">Kelola Foto</h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Upload atau hapus foto — perubahan langsung terlihat publik. Maks 500 KB,
-              foto besar dikompres otomatis.
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              Foto yang Anda upload di sini tampil di <b>halaman ini juga</b> — grid foto di bawah
+              panel ini — dan bisa dilihat <b>semua pengunjung</b> (tanpa login) lewat menu
+              <b> “Galeri”</b> di navbar. Maks 500 KB per file, foto besar dikompres otomatis.
             </p>
           </div>
           <input

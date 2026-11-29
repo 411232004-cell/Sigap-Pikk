@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { requestNotificationToken } from "@/lib/firebase";
+import AdminManager from "./AdminManager";
 
 export default function Dashboard() {
   const { user, signOut } = useAuth();
@@ -64,6 +65,8 @@ export default function Dashboard() {
           </button>
           {notifStatus && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 break-all">{notifStatus}</p>}
         </div>
+
+        <AdminManager />
 
         <div className="p-5 rounded-xl border border-pink-200 dark:border-slate-600 bg-white dark:bg-slate-900">
           <h3 className="font-semibold text-pink-700 dark:text-pink-300 mb-1">🌐 Mode Guest</h3>

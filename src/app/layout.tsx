@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import Navbar from "@/components/Navbar";
+import BackNav from "@/components/BackNav";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={poppins.className}>
         <Providers>
           <Navbar />
+          <BackNav />
           {children}
           <Footer />
           <BackToTop />

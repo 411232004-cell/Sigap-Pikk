@@ -11,7 +11,7 @@ import { getFirestore } from "firebase-admin/firestore";
 
 let app: App | null = null;
 
-function getAdminApp(): App | null {
+export function getAdminApp(): App | null {
   if (app) return app;
   if (getApps().length) return (app = getApps()[0]);
 

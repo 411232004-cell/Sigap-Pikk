@@ -98,11 +98,11 @@ export default function Navbar() {
           <ThemeToggle className="ml-2" />
           <Link
             href="/admin"
-            className="nav-link"
+            className="nav-link text-lg px-3"
             title={isAdmin ? "Dashboard admin" : "Login admin"}
             aria-label="Admin"
           >
-            {isAdmin ? "⚙" : "🔒"}
+            {isAdmin ? "⚙️" : "🔒"}
           </Link>
         </div>
 
